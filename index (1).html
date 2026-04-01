@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OceanStat | ITB Water Level Analytics</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --magenta: #d946ef; --dark: #070510; }
+        body { 
+            background-color: var(--dark); 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            color: #fff; 
+            scroll-behavior: smooth; 
+            overflow-x: hidden;
+        }
+        
+        /* Efek Teks Berkilau */
+        .gradient-text {
+            background: linear-gradient(90deg, #fff, #d946ef, #3b82f6);
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto; 
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+        }
+
+        /* Kartu Member */
+        .member-card {
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .member-card:hover {
+            transform: translateY(-10px);
+            background: rgba(217, 70, 239, 0.05);
+            border-color: rgba(217, 70, 239, 0.3);
+        }
+
+        .member-img {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--magenta);
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.3);
+            background: #111;
+        }
+
+        /* Kartu Metode */
+        .method-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .method-card.active {
+            border: 2px solid var(--magenta);
+            background: rgba(217, 70, 239, 0.1);
+        }
+
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.3);
+            transition: 0.3s;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 40px rgba(217, 70, 239, 0.6);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center text-center px-4">
+        <div class="mb-6 px-4 py-1 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-400 text-[10px] font-bold tracking-[0.3em] uppercase">
+            Institut Teknologi Bandung • Oceanography
+        </div>
+        <div class="mb-10">
+            <h1 class="text-6xl md:text-8xl font-extrabold tracking-tighter gradient-text uppercase">OCEANSTAT.</h1>
+            <p class="text-fuchsia-500 font-bold tracking-[0.5em] text-sm md:text-base mt-2 uppercase">Water Level Analytics</p>
+        </div>
+        <p class="max-w-2xl text-slate-400 text-lg mb-10 leading-relaxed">
+            Sistem pengolahan data pasang surut air laut untuk analisis stasioner yang presisi dan efisien.
+        </p>
+        <div class="flex flex-col md:flex-row gap-4">
+            <a href="#members" class="btn-glow bg-fuchsia-600 px-10 py-4 rounded-full font-bold text-sm tracking-widest uppercase shadow-lg shadow-fuchsia-500/20">TEAM PROFILE</a>
+            <a href="#analysis-zone" class="px-10 py-4 rounded-full border border-white/10 font-bold text-sm hover:bg-white/5 transition uppercase">START ANALYSIS</a>
+        </div>
+    </section>
+
+    <section id="members" class="py-24 bg-[#0a0718] border-y border-white/5">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <h2 class="text-3xl font-bold tracking-tight mb-2 uppercase italic">Project <span class="text-fuchsia-500">Members</span></h2>
+                <p class="text-slate-500 text-xs tracking-widest uppercase">Oceanography ITB - Class of 2023</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="member-card glass-card p-10 text-center">
+                    <img src="rika.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Rika+Aulia&background=d946ef&color=fff&size=256'" alt="Rika" class="member-img">
+                    <h3 class="text-xl font-bold text-white mb-1">Rika Aulia</h3>
+                    <p class="text-fuchsia-400 font-mono text-sm tracking-widest uppercase">12923090</p>
+                </div>
+                <div class="member-card glass-card p-10 text-center">
+                    <img src="anggun.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Anggun+Fibria&background=d946ef&color=fff&size=256'" alt="Anggun" class="member-img">
+                    <h3 class="text-xl font-bold text-white mb-1">Anggun Fibria Maharani</h3>
+                    <p class="text-fuchsia-400 font-mono text-sm tracking-widest uppercase">12923113</p>
+                </div>
+                <div class="member-card glass-card p-10 text-center">
+                    <img src="nayla.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Nayla+Elma&background=d946ef&color=fff&size=256'" alt="Nayla" class="member-img">
+                    <h3 class="text-xl font-bold text-white mb-1">Nayla Elma Apriwianda</h3>
+                    <p class="text-fuchsia-400 font-mono text-sm tracking-widest uppercase">12923118</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="analysis-zone" class="min-h-screen p-6 md:p-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div>
+                    <h2 class="text-3xl font-bold italic tracking-tighter uppercase">Analysis <span class="text-fuchsia-500">Workspace</span></h2>
+                    <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-2 italic">Institut Teknologi Bandung • Oceanography</p>
+                </div>
+                <div class="flex gap-4">
+                    <input type="file" id="csvIn" class="hidden" accept=".csv">
+                    <button onclick="document.getElementById('csvIn').click()" class="bg-white text-black px-10 py-3 rounded-xl font-bold text-xs hover:invert transition uppercase tracking-widest">UPLOAD CSV</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <aside class="lg:col-span-1 space-y-6">
+                    <div id="m-ma" onclick="setM('ma')" class="method-card glass-card p-6 relative cursor-pointer active">
+                        <h3 class="font-bold text-sm mb-1 uppercase tracking-tight">Moving Average</h3>
+                        <p class="text-[9px] text-slate-500 italic">Smoothing data berdasarkan jendela waktu geser.</p>
+                        <div id="b-ma" class="absolute bottom-0 left-0 h-1 bg-fuchsia-500 w-full shadow-[0_0_10px_#d946ef] transition-all duration-500"></div>
+                    </div>
+                    
+                    <div id="m-lpf" onclick="setM('lpf')" class="method-card glass-card p-6 relative cursor-pointer opacity-40">
+                        <h3 class="font-bold text-sm mb-1 uppercase tracking-tight">Low Pass Filter</h3>
+                        <p class="text-[9px] text-slate-500 italic">Mereduksi noise frekuensi tinggi.</p>
+                        <div id="b-lpf" class="absolute bottom-0 left-0 h-1 bg-fuchsia-500 w-0 transition-all duration-500"></div>
+                    </div>
+
+                    <div id="m-avg" onclick="setM('avg')" class="method-card glass-card p-6 relative cursor-pointer opacity-40">
+                        <h3 class="font-bold text-sm mb-1 uppercase tracking-tight">Averaging</h3>
+                        <p class="text-[9px] text-slate-500 italic">Rata-rata terpusat pada interval waktu tetap.</p>
+                        <div id="b-avg" class="absolute bottom-0 left-0 h-1 bg-fuchsia-500 w-0 transition-all duration-500"></div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-3">Time Window</label>
+                        <select id="wSize" onchange="calc()" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm outline-none">
+                            <option value="60">1 Jam</option>
+                            <option value="180">3 Jam</option>
+                            <option value="720">12 Jam</option>
+                            <option value="1500" id="opt25">25 Jam</option>
+                        </select>
+                    </div>
+                </aside>
+
+                <div class="lg:col-span-3">
+                    <div class="glass-card p-6 h-[650px] relative overflow-hidden">
+                        <div id="chartDiv" style="width: 100%; height: 600px;"></div>
+                        <div id="noDataLayer" class="absolute inset-0 bg-[#070510]/95 flex flex-col items-center justify-center z-10 transition-opacity duration-500">
+                            <div class="text-4xl mb-4">📊</div>
+                            <p class="text-slate-500 font-bold tracking-widest text-[10px] uppercase">Upload file CSV untuk memulai analisis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let rT = [], rV = [], method = 'ma';
+        const chart = echarts.init(document.getElementById('chartDiv'));
+
+        function setM(m) {
+            method = m;
+            document.querySelectorAll('[id^="m-"]').forEach(c => c.classList.add('opacity-40'));
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('[id^="b-"]').forEach(b => b.style.width = '0');
+            
+            const activeCard = document.getElementById(`m-${m}`);
+            activeCard.classList.remove('opacity-40');
+            activeCard.classList.add('active');
+            document.getElementById(`b-${m}`).style.width = '100%';
+            
+            const opt25 = document.getElementById('opt25');
+            if (m === 'avg') { opt25.innerText = "24 Jam"; opt25.value = "1440"; }
+            else { opt25.innerText = "25 Jam"; opt25.value = "1500"; }
+            
+            if(rV.length > 0) calc();
+        }
+
+        document.getElementById('csvIn').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            document.getElementById('noDataLayer').style.display = 'none';
+
+            Papa.parse(file, {
+                header: true, skipEmptyLines: true,
+                complete: function(res) {
+                    rT = []; rV = [];
+                    res.data.forEach(r => {
+                        let v = parseFloat(r['water_level']);
+                        if (r['timestamp'] && !isNaN(v)) { 
+                            rT.push(new Date(r['timestamp'])); 
+                            rV.push(v); 
+                        }
+                    });
+                    calc();
+                }
+            });
+        });
+
+        function calc() {
+            if (rV.length === 0) return;
+            const win = parseInt(document.getElementById('wSize').value);
+            let pV = [];
+
+            if (method === 'ma') {
+                for (let i = 0; i < rV.length; i++) {
+                    let s = Math.max(0, i - Math.floor(win/2)), e = Math.min(rV.length, i + Math.floor(win/2));
+                    pV.push(rV.slice(s, e).reduce((a, b) => a + b, 0) / (e - s));
+                }
+            } else if (method === 'lpf') {
+                let a = 2 / (win + 1); pV[0] = rV[0];
+                for(let i = 1; i < rV.length; i++) pV[i] = a * rV[i] + (1 - a) * pV[i-1];
+            } else if (method === 'avg') {
+                for(let i = 0; i < rV.length; i += win) {
+                    let chunk = rV.slice(i, i + win);
+                    let avg = chunk.reduce((a, b) => a + b, 0) / chunk.length;
+                    for(let j = 0; j < chunk.length; j++) pV.push(avg);
+                }
+            }
+            renderChart(pV);
+        }
+
+        function renderChart(pV) {
+            chart.setOption({
+                legend: {
+                    data: ['Raw Data', 'Processed Data'],
+                    textStyle: { color: '#ccc', fontSize: 11 },
+                    top: '2%'
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(10, 10, 20, 0.9)',
+                    borderColor: '#333',
+                    textStyle: { color: '#fff' }
+                },
+                xAxis: { 
+                    type: 'category', 
+                    data: rT.map(d => d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0')), 
+                    axisLabel: { color: '#555', fontSize: 10 },
+                    name: 'TIME',
+                    nameLocation: 'middle',
+                    nameGap: 35,
+                    nameTextStyle: { color: '#888', fontWeight: 'bold', fontSize: 9 }
+                },
+                yAxis: { 
+                    type: 'value', 
+                    scale: true, 
+                    splitLine: { lineStyle: { color: '#111' } },
+                    name: 'WATER LEVEL (m)',
+                    nameTextStyle: { color: '#888', fontWeight: 'bold', fontSize: 9 },
+                    axisLabel: { color: '#555' }
+                },
+                grid: { bottom: '15%', left: '8%', right: '5%', top: '15%' },
+                dataZoom: [{ type: 'inside' }],
+                series: [
+                    { 
+                        name: 'Raw Data', 
+                        type: 'line', 
+                        data: rV, 
+                        symbol: 'none', 
+                        lineStyle: { color: 'rgba(255,255,255,0.05)', width: 1 } 
+                    },
+                    { 
+                        name: 'Processed Data', 
+                        type: 'line', 
+                        data: pV, 
+                        symbol: 'none', 
+                        smooth: true, 
+                        lineStyle: { color: '#d946ef', width: 3, shadowBlur: 15, shadowColor: 'rgba(217, 70, 239, 0.6)' },
+                        areaStyle: { 
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(217, 70, 239, 0.15)' }, 
+                                { offset: 1, color: 'rgba(217, 70, 239, 0)' }
+                            ]) 
+                        }
+                    }
+                ]
+            }, true);
+        }
+
+        window.onresize = () => chart.resize();
+    </script>
+</body>
+</html>
